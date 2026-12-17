@@ -1,5 +1,5 @@
 {
-const VERSION='2.4.0',NEWS=['Send a bill PDF on WhatsApp','Due dates and overdue bills, switched on in Settings','Your signature on every bill','Today, Yesterday, This week and Last month in every period list','A menu on phones, and Delete data in Settings'];
+const VERSION='2.4.1',NEWS=['Send a bill PDF on WhatsApp','Due dates and overdue bills, switched on in Settings','Your signature on every bill','Today, Yesterday, This week and Last month in every period list','A menu on phones, and Delete data in Settings'];
 const $=i=>document.getElementById(i),all=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const num=v=>{const n=parseFloat(v);return isFinite(n)&&n>0?n:0},r2=n=>Math.round(n*100)/100,r4=n=>Math.round(n*1e4)/1e4,uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const money=n=>(r2(n)<0?'-':'')+'₹'+Math.abs(r2(n)).toLocaleString('en-IN',{minimumFractionDigits:r2(n)%1?2:0,maximumFractionDigits:2});
@@ -317,7 +317,8 @@ $('due').onclick=e=>{const b=bills.find(b=>b.id===e.target.closest('.b')?.datase
 $('v-new').onclick=()=>{if(draft.edit)reset();go('bill')};
 $('v-pdf').onclick=()=>give(fname(cur.inv+(cur.cust?'-'+cur.cust:''),'pdf'),pdf([$('cv')]),t=>$('v-msg').textContent=t);
 const waText=b=>[`${shop.name||'Bill'}`,`${lab('inv')} ${b.inv}, ${dmy(b.date)}`,`${lab('total')}: ${money(b.total)}`,paid(b)?`${lab('bal')}: ${money(Math.max(0,bal(b)))}`:'',b.due&&bal(b)>0?`${lab('due')}: ${dmy(b.due)}`:''].filter(Boolean).join('\n');
-$('v-wa').onclick=e=>{const m=t=>$('v-msg').textContent=t,name=fname(cur.inv+(cur.cust?'-'+cur.cust:''),'pdf'),data=pdf([$('cv')]);let f=null;try{f=new File([data],name,{type:'application/pdf'});if(!matchMedia('(pointer:coarse)').matches||!navigator.canShare?.({files:[f]}))f=null}catch{f=null}
+const onPhone=()=>matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
+$('v-wa').onclick=e=>{const m=t=>$('v-msg').textContent=t,name=fname(cur.inv+(cur.cust?'-'+cur.cust:''),'pdf'),data=pdf([$('cv')]);let f=null;try{f=new File([data],name,{type:'application/pdf'});if(!onPhone()||!navigator.canShare?.({files:[f]}))f=null}catch{f=null}
  if(f){e.preventDefault();navigator.share({files:[f],title:cur.inv,text:waText(cur)}).then(()=>m('Shared.')).catch(x=>{if(x?.name!=='AbortError')give(name,data,t=>m(t==='File ready.'?'PDF downloaded. Attach it in WhatsApp.':t))});return}
  if(dl)give(name,data,t=>m(t==='File ready.'?'PDF downloaded. Attach it in the WhatsApp chat that opened.':t))};
 $('v-img').onclick=()=>{const s=atob($('cv').toDataURL('image/png').split(',')[1]);give(fname(cur.inv+(cur.cust?'-'+cur.cust:''),'png'),Uint8Array.from(s,c=>c.charCodeAt()),t=>$('v-msg').textContent=t)};
