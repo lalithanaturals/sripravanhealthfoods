@@ -171,7 +171,7 @@ details{margin-top:14px;font-size:14px}summary{cursor:pointer;color:var(--plum);
 </section>
 
 <style>
-.cg{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:18px}.cg>:last-child{position:sticky;top:16px}#pv{width:100%;display:block;border:1px solid var(--line);margin-top:8px}
+.cg{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:18px}.cg>:last-child{position:sticky;top:16px}#s-setup .cg>:last-child{position:static}#pv{width:100%;display:block;border:1px solid var(--line);margin-top:8px}
 .blk{border-top:2px solid var(--plum);padding:18px 0 22px}.fr{display:grid;grid-template-columns:130px minmax(0,1fr) 110px;gap:10px;align-items:center;padding:4px 0}.fr .sw{min-height:44px;font-size:15px;gap:8px}
 .ar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;padding:10px 0;border-top:1px solid var(--line);align-items:end}.ar .wide{grid-column:1/-1}
 .col{display:flex;flex-wrap:wrap;gap:10px}.col button{color:#fff;border:3px solid var(--paper);box-shadow:0 0 0 1px var(--line);min-width:84px}.col button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
@@ -200,7 +200,7 @@ details{margin-top:14px;font-size:14px}summary{cursor:pointer;color:var(--plum);
  <div class="blk"><h3>Invoice number</h3><div class="grid two"><label>Starts with<input id="n-prefix"></label><label><span id="n-fyl">First number this year</span><input id="n-start" type="number" min="1" step="1" inputmode="numeric"></label></div><p class="note" id="n-eg" style="margin-top:12px"></p></div>
  </div><div>
  <div class="blk"><h3>Shop details</h3><div class="grid"><label>Shop name<input id="p-name"></label><label>Address<input id="p-addr"></label><label>Cell<input id="p-cell" inputmode="tel"></label></div></div>
- <div class="blk"><h3>Google Sheet backup</h3><p class="note" id="k-info"></p><div class="acts" style="margin-top:12px;align-items:center"><button class="main" id="k-go" hidden>Back up now</button><a id="k-open" target="_blank" rel="noopener" style="color:var(--pen);padding:10px 4px" hidden>Open the sheet</a></div><p id="k-msg" role="status" style="margin-top:8px;font-weight:600"></p></div>
+ <div class="blk"><h3>Backup</h3><p class="note" id="k-info"></p><div class="acts" style="margin-top:12px;align-items:center"><button class="main" id="k-go" hidden>Back up now</button><button id="k-file">Download backup file</button><a id="k-open" target="_blank" rel="noopener" style="color:var(--pen);padding:10px 4px" hidden>Open the Google Sheet</a></div><p id="k-msg" role="status" style="margin-top:8px;font-weight:600"></p></div>
  <div class="blk"><h3>What is new in <span id="ver2"></span></h3><ul id="news" style="margin:0;padding-left:20px"></ul></div>
  </div></div>
 </section>
@@ -214,5 +214,5 @@ dialog{border:2px solid var(--plum);background:var(--paper);color:var(--ink);pad
 #toast{position:fixed;left:50%;bottom:96px;translate:-50% 0;background:var(--ink);color:var(--paper);padding:6px 18px;border-radius:6px;display:flex;gap:10px;align-items:center;z-index:5;max-width:92vw;width:max-content;min-height:56px;box-shadow:0 10px 30px #0005;animation:pop .45s cubic-bezier(.3,1.5,.5,1)}@keyframes pop{from{transform:translateY(80px);opacity:0}}@media(max-width:700px){#toast{bottom:96px}}#toast button{background:none;border:0;color:inherit;text-decoration:underline}</style>
 <dialog id="dlg" aria-labelledby="dlg-h"><form method="dialog"></form></dialog>
 <div id="toast" role="status" hidden><span></span><button>Undo</button></div>
-<script src="app.js"></script>
+<script type="module" src="web.js?v=2.3.0"></script>
 </body></html>

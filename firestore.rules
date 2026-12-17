@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
+    function email() { return request.auth.token.email.lower(); }
+    // Replace with the owner's Google email, in small letters
+    function owner() { return signedIn() && email() == 'OWNER_EMAIL'; }
+    function staff() { return signedIn() && exists(/databases/$(db)/documents/staff/$(email())); }
+
+    match /staff/{id} {
+      allow get: if owner() || (signedIn() && email() == id);
+      allow list, write: if owner();
+    }
+    match /{col}/{id} {
+      allow read, write: if col in ['items', 'bills', 'pays', 'settings', 'locks'] && (owner() || staff());
+    }
+  }
+}
