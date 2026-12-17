@@ -2,7 +2,7 @@
 
 Billing app for the shop: bills, payments, outstanding by store, customer ledger, and items with weights and rates.
 
-Version 2.1.0
+Version 2.2.0
 
 ## Files
 
@@ -15,12 +15,13 @@ There is no build step and there are no packages to install. Fonts load from Goo
 
 ## Where it runs
 
-The app runs as a Claude artifact. Saving uses two features that Claude gives the page:
+The app runs as a Claude artifact. It uses three features that Claude gives the page:
 
 - `claude.use("db")` stores items, bills, payments and settings
 - `claude.use("downloads")` saves PDF, image and Excel files
+- `claude.use("mcp")` writes the backup to Google Sheets through the owner's connector
 
-Opened anywhere else, such as GitHub Pages or straight from disk, the screens load but nothing can be saved or downloaded. Running it elsewhere needs another database and sign-in in place of these two features.
+Opened anywhere else, such as GitHub Pages or straight from disk, the screens load with a message to open the app in Claude, and nothing can be saved or downloaded. Running it elsewhere needs another database and sign-in in place of these features.
 
 Shop data is not in this repository. Bills, payments, rates and customer details stay in the app's own database.
 
@@ -34,6 +35,7 @@ Shop data is not in this repository. Bills, payments, rates and customer details
 | `settings/shop` | Shop name, address, phone, rounding |
 | `settings/prefs` | Invoice prefix, first number, switches |
 | `settings/custom` | Field names, own fields, areas, customers, payment types, colour |
+| `settings/backup` | Google Sheet ID and time of the last backup |
 | `settings/app` | Latest version number, read by "Check for update" |
 
 ## Rules worth knowing

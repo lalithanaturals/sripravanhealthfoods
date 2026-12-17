@@ -1,5 +1,5 @@
 {
-const VERSION='2.1.0',NEWS=['Search boxes that also add: type a new name and choose Add','Bills list with filters, sorting, outstanding by area and Select bills','Payments tab for every payment received','One payment can now cover several bills','Excel download of bills, payments and outstanding'];
+const VERSION='2.2.0',NEWS=['Back up to Google Sheets from Settings','Search boxes that also add: type a new name and choose Add','Bills list with filters, sorting, outstanding by area and Select bills','Payments tab for every payment received'];
 const $=i=>document.getElementById(i),all=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const num=v=>{const n=parseFloat(v);return isFinite(n)&&n>0?n:0},r2=n=>Math.round(n*100)/100,r4=n=>Math.round(n*1e4)/1e4,uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const money=n=>(r2(n)<0?'-':'')+'₹'+Math.abs(r2(n)).toLocaleString('en-IN',{minimumFractionDigits:r2(n)%1?2:0,maximumFractionDigits:2});
@@ -11,7 +11,7 @@ const ONE=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Te
 const say=n=>n<20?ONE[n]:n<100?(TEN[n/10|0]+' '+ONE[n%10]).trim():[[1e7,'Crore'],[1e5,'Lakh'],[1e3,'Thousand'],[100,'Hundred']].reduce((o,[v,w])=>o||(n>=v?(say(Math.floor(n/v))+' '+w+' '+say(n%v)).trim():''),'');
 const words=t=>{const r=Math.floor(t+1e-9),p=Math.round((t-r)*100);return r||p?'Rupees '+(say(r)||'Zero')+(p?' and '+say(p)+' Paise':'')+' Only':''};
 
-let db=null,dl=null,items=[],bills=[],pays=[],shop={},prefs={},custom={},loaded={},cur=null,tab='',onlyNeed=false,busy=false,stamped=null;
+let db=null,dl=null,items=[],bills=[],pays=[],shop={},prefs={},custom={},saved={},mcp=null,loaded={},cur=null,tab='',onlyNeed=false,busy=false,stamped=null;
 /* settings, with plain fallbacks */
 const P=()=>({prefix:'INV',start:1,startFy:'',weight:false,discount:false,paid:true,motion:true,...prefs});
 const C=()=>({colour:'#6d2b66',cust:'',area:'',foot:'',areas:[],customers:[],extra:[],modes:['Cash','UPI','Bank transfer','Cheque'],...custom});
@@ -199,7 +199,7 @@ const drawFields=()=>{sync($('labs'),FIELDS.map(([id,d,h])=>({id,d,h})),x=>{cons
  $('cols').innerHTML=Object.entries(COLS).map(([n,c])=>`<button style="background:${c}" data-c="${c}" aria-pressed="${C().colour===c}">${n}</button>`).join('');
  if(tab==='fields')sample()};
 const sample=()=>{const ls=items.filter(i=>num(i.rate)).slice(0,6).map((i,n)=>line(i,n%3+2)),t=r2(ls.reduce((s,l)=>s+l.amt,0)),a=C().areas[0]||{};paint($('pv'),{inv:invFor(fy(today()),nextSeq(fy(today()))),date:today(),cust:C().cust||'Customer',area:a.name,addr:a.addr,phone:a.phone,extra:C().extra.filter(x=>x.label).map(x=>({l:x.label,v:x.type==='list'?x.opts?.[0]||'…':'…',p:x.print!==false})),lines:ls,disc:0,total:t})};
-const drawSetup=()=>{for(const k of ['name','addr','cell'])put($('p-'+k),shop[k]);put($('p-round'),shop.round||'down');for(const k of ['weight','discount','paid','motion'])$('o-'+k).checked=!!P()[k];
+const drawSetup=()=>{drawBackup();for(const k of ['name','addr','cell'])put($('p-'+k),shop[k]);put($('p-round'),shop.round||'down');for(const k of ['weight','discount','paid','motion'])$('o-'+k).checked=!!P()[k];
  const f=fy(today()),y=fyY(today())+1;put($('n-prefix'),P().prefix);put($('n-start'),P().startFy===f?P().start:1);$('n-fyl').textContent='First number in '+f;$('n-eg').textContent=loaded.bills?`Next bill: ${invFor(f,nextSeq(f))}. Bills dated from 1 April ${y} start at ${invFor(fy(y+'-04-01'),nextSeq(fy(y+'-04-01')))}.`:''};
 const drawTab=()=>{({home:drawHome,bills:drawBills,payments:drawPays,ledger:drawLedger,items:drawItems,fields:drawFields,setup:drawSetup,view:drawView})[tab]?.();if(tab==='bill'){drawTop();drawPad()}};
 const draw=()=>{look();drawTab()};
@@ -331,6 +331,27 @@ $('c-modes').onchange=e=>{const v=list(e.target.value);if(!v.length){e.target.va
 for(const u of ['pack','box','piece'])$('c-'+u).onchange=e=>set('custom',{units:{...custom.units,[u]:e.target.value.trim()||u}});
 $('cols').onclick=e=>{const c=e.target.closest('[data-c]')?.dataset.c;if(c)set('custom',{colour:c})};
 
+/* backup to the Google Sheet named in settings/backup. Rows are written first and old rows cleared after, so a failed run never empties the sheet */
+const stamp=t=>new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
+const drawBackup=()=>{const ok=/^[\w-]{20,}$/.test(saved.sheet||''),n=saved.at?[...bills,...pays].filter(x=>x.at>saved.at).length:0;$('k-go').hidden=!ok||!mcp;$('k-open').hidden=!ok;if(ok)$('k-open').href='https://docs.google.com/spreadsheets/d/'+saved.sheet+'/edit';
+ $('k-info').textContent=!ok?'No backup sheet is set up yet.':(saved.at?'Last backup: '+stamp(saved.at)+'.':'No backup yet.')+(n?` ${n} new ${n===1?'bill or payment':'bills or payments'} since then.`:'')+(mcp?'':' Backing up is not available in this view.')};
+const backupTabs=async at=>{const t=v=>v===undefined||v===null||v===''?'':"'"+v,day=v=>isDate(v)?v:t(v),inv=p=>bills.find(b=>b.id===p.bill),raw=[];
+ for(const c of ['items','bills','pays','settings'])for(const d of (await db.collection(c).get()).docs)if(d.id!=='backup')raw.push([t(c+'/'+d.id),t(JSON.stringify(d.data()))]);
+ return[['Bills',[['Invoice no','Date','Customer','Area','Phone','Address','Discount','Bill total','Received','Balance','Status'],...[...bills].sort((a,b)=>a.at-b.at).map(b=>[t(b.inv),day(b.date),t(b.cust),t(b.area),t(b.phone),t(b.addr),+b.disc||0,+b.total||0,paid(b),bal(b),stateOf(b)])]],
+ ['Items sold',[['Invoice no','Date','Customer','Area','Item','Qty','Unit','Weight kg','Rate','Rate per','Amount'],...[...bills].sort((a,b)=>a.at-b.at).flatMap(b=>b.lines.map(l=>[t(b.inv),day(b.date),t(b.cust),t(b.area),t(l.name),l.qty,t(unit(l)),l.kg||0,l.rate,t(U(l.by)),l.amt]))]],
+ ['Payments',[['Date','Invoice no','Customer','Area','Paid by','Note','Amount'],...[...pays].sort((a,b)=>a.at-b.at).map(p=>[day(p.date),t(p.inv),t(inv(p)?.cust),t(inv(p)?.area),t(p.mode),t(p.ref),+p.amt||0])]],
+ ['Item rates',[['No','Item','Rate per','Rate','Pack weight g'],...items.map(i=>[+i.no||'',t(i.name),t(U(i.by)),num(i.rate)||'',num(i.g)||''])]],
+ ['Customers',[['Type','Name','Contact','Phone','Address'],...names().map(n=>{const c=custOf(n)||{};return['Customer',t(n),t(c.contact),t(c.phone),t(c.addr)]}),...C().areas.map(a=>['Area',t(a.name),'',t(a.phone),t(a.addr)])]],
+ ['Restore data',[['Record','Data'],...raw]],['Summary',[[t(stamp(at))]],'B2']]};
+const colOf=n=>String.fromCharCode(64+n);
+const mcpSay=e=>({server_not_connected:'Google Sheets is not connected. Connect it in Claude under Settings, Connectors, then try again.',needs_reauth:'Google Sheets needs you to sign in again. Reconnect it in Claude under Settings, Connectors.',approval_required:'The backup needs your approval. Press Back up now again and choose Allow.',not_in_manifest:'Google Sheets is not allowed for this app. Allow it when Claude asks.',selection_required:'You have more than one Google Sheets connection. Choose one when Claude asks.',blocked_by_policy:'Google Sheets is not available to this app.',tool_error:'Google Sheets refused the backup. Check that the sheet still exists and its tab names are unchanged.'}[e?.code]||(e?.code==='held_export'&&e.message)||'The backup did not finish. Check your connection and try again.');
+$('k-go').onclick=async()=>{const b=$('k-go'),m=(t,c)=>{$('k-msg').textContent=t;$('k-msg').className=c||''};if(!['items','bills','pays','shop','prefs','custom'].every(k=>loaded[k]))return m('Still loading your data. Try again in a moment.','red');
+ b.disabled=true;b.textContent='Backing up…';m('');const call=(n,i)=>mcp.callTool('Google Sheets',n,{spreadsheetId:saved.sheet,...i});
+ try{const at=Date.now(),tabs=await backupTabs(at);for(const[name,rows,cell]of tabs){if(cell){await call('update_values',{range:`'${name}'!${cell}`,values:rows});continue}m('Saving '+name+'…');const w=colOf(rows[0].length);
+   for(let i=0;i<rows.length;){const part=[];let size=0;while(i+part.length<rows.length&&part.length<500&&size<3e5){const r=rows[i+part.length];part.push(r);size+=JSON.stringify(r).length*2}await call('update_values',{range:`'${name}'!A${i+1}:${w}${i+part.length}`,values:part});i+=part.length}
+   await call('batch_clear_values',{ranges:[`'${name}'!A${rows.length+1}:${w}`]})}
+  await write('settings/backup',{...saved,at});m('Backup finished.','ok')}catch(e){m(mcpSay(e),'red')}finally{b.disabled=false;b.textContent='Back up now';drawBackup()}};
+
 /* version */
 $('ver').textContent=$('ver2').textContent=VERSION;$('news').innerHTML=NEWS.map(n=>`<li>${n}</li>`).join('');
 const newer=(a,b)=>{const x=String(a).split('.'),y=b.split('.');for(let i=0;i<3;i++)if((+x[i]||0)!==(+y[i]||0))return(+x[i]||0)>(+y[i]||0);return false};
@@ -415,8 +436,9 @@ const boot=async d=>{try{const o=d?.draft||JSON.parse(localStorage.getItem(KEY)|
  look();route();document.fonts&&Promise.all(['400 80px Anton','500 30px Archivo','600 30px Archivo','700 30px Archivo'].map(f=>document.fonts.load(f))).then(()=>{ink();if(tab==='view')drawView();if(tab==='fields')sample()}).catch(()=>{});
  const KEYS=['items','bills','pays','shop','prefs','custom'],late=setTimeout(()=>status('Your saved data has not loaded yet. Check your connection; it will appear by itself.'),10000);
  window.claude?.use?.('downloads').then(x=>{dl=x;drawTab()}).catch(()=>{});
+ window.claude?.use?.('mcp').then(x=>{mcp=x;if(tab==='setup')drawBackup()}).catch(()=>{});
  try{db=await window.claude?.use?.('db')}catch{}
- if(!db){clearTimeout(late);return status('Sign in to Claude to load and save your items and bills.')}
+ if(!db){clearTimeout(late);return status(window.claude?'Sign in to Claude to load and save your items and bills.':'This copy cannot save anything. Open the billing app in Claude to see and save your bills.')}
  const dead=()=>{clearTimeout(late);status('The connection to your saved data stopped. Reload the page to continue.')};
  const ok=(k,s)=>{if(!s.metadata?.fromCache){loaded[k]=1;if(KEYS.every(k=>loaded[k])){clearTimeout(late);status('')}}draw()};
  const all=s=>s.docs.map(x=>({...x.data(),id:x.id}));
@@ -425,6 +447,7 @@ const boot=async d=>{try{const o=d?.draft||JSON.parse(localStorage.getItem(KEY)|
  db.collection('pays').onSnapshot(s=>{pays=all(s);ok('pays',s)},dead);
  db.doc('settings/shop').onSnapshot(s=>{if(s.exists)shop={...s.data()};ok('shop',s)},dead);
  db.doc('settings/prefs').onSnapshot(s=>{if(s.exists)prefs={...s.data()};ok('prefs',s)},dead);
+ db.doc('settings/backup').onSnapshot(s=>{saved=s.exists?{...s.data()}:{};if(tab==='setup')drawBackup()},()=>{});
  db.doc('settings/custom').onSnapshot(s=>{if(s.exists)custom={...s.data()};ok('custom',s)},dead)};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
 }
