@@ -1,5 +1,5 @@
 /* Website version: Google sign-in, Firestore and Google Sheets in place of the features Claude gives the page. app.js is the same file in both places. */
-import config from './config.js';
+const config=(await import('./config.js'+new URL(import.meta.url).search)).default;
 const V='13.4.0',cdn=n=>`https://www.gstatic.com/firebasejs/${V}/firebase-${n}.js`,$=i=>document.getElementById(i);
 const hdr=document.querySelector('header'),main=document.querySelector('main'),gate=document.createElement('section');
 gate.className='paper';gate.id='gate';gate.style.cssText='max-width:460px;margin:12vh auto;text-align:center;width:calc(100% - 24px)';
