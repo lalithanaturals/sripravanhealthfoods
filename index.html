@@ -31,17 +31,23 @@ main>section{animation:in .45s var(--ease)}@keyframes in{from{opacity:0;transfor
 </style></head><body>
 
 <style>
-header{background:var(--band);color:#fff;transition:background .5s}.bar,nav>div{max-width:1240px;margin:auto;padding:0 16px}
-.bar{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding-top:14px}.bar b{font:400 26px/1.1 Anton,Impact,sans-serif;flex:1 1 240px}.bar span{font-size:15px}.bar button{background:none;border-color:#fff9;color:#fff;min-height:44px;padding:4px 14px;font-size:15px}
-@media(max-width:600px){.bar b{flex:1 1 100%;font-size:24px}.bar span{flex:1}.bar button{border:0;text-decoration:underline;padding-inline:0}nav a{padding-inline:10px}}
-nav{overflow-x:auto;scrollbar-width:none}nav>div{display:flex;position:relative;width:max-content;min-width:min(100%,1240px);padding:0 4px}
+header{background:var(--band);color:#fff;transition:background .5s}.wrap{max-width:1240px;margin:auto;padding:0 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px}
+#brand{font:400 26px/1.1 Anton,Impact,sans-serif;align-self:center;padding-top:10px;overflow-wrap:anywhere}header button{background:none;border-color:#fff9;color:#fff;min-height:44px;padding:4px 14px;font-size:15px}
+.ops{display:grid;grid-template-columns:auto auto;gap:6px 14px;align-items:center;padding-top:12px;font-size:15px}.ops button{grid-column:2}
+nav{grid-column:1/-1;overflow-x:auto;scrollbar-width:none}nav>div{display:flex;position:relative;width:max-content;margin-left:-13px}
 nav a{padding:13px 13px 12px;color:#fff;opacity:.85;text-decoration:none;font-weight:600;white-space:nowrap}nav a[aria-current]{opacity:1}header :focus-visible{outline-color:#fff;outline-offset:-3px}
-#ink{position:absolute;bottom:0;left:0;height:4px;width:1px;background:#fff;transform-origin:0 0;transition:transform .45s var(--ease)}
+@media(min-width:761px){.ops{grid-column:2;grid-row:1}#brand{grid-row:1}}#ink{position:absolute;bottom:0;left:0;height:4px;width:1px;background:#fff;transform-origin:0 0;transition:transform .45s var(--ease)}#menu,#shade{display:none}
+@media(max-width:760px){header{position:sticky;top:0;z-index:6}.wrap{padding:8px 12px}#brand{font-size:23px;padding:0}#menu{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0}#menu i{display:block;width:24px;height:2px;background:#fff;margin:3px 0;transition:transform .3s var(--ease),opacity .2s}
+.open #menu i:nth-child(1){transform:translateY(8px) rotate(45deg)}.open #menu i:nth-child(2){opacity:0}.open #menu i:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+header:not(.open) nav,header:not(.open) .ops{display:none}.open nav{animation:menu .3s var(--ease);max-height:calc(100dvh - 190px);overflow-y:auto}.open .ops{animation:menu .4s var(--ease)}@keyframes menu{from{opacity:0;transform:translateY(-14px)}}
+nav>div{display:block;width:auto;margin:6px 0 0}nav a{display:block;padding:13px 12px;border-top:1px solid #fff3;font-size:17px}nav a[aria-current]{background:#fff2}#ink{display:none}.ops{grid-column:1/-1;grid-template-columns:1fr auto auto;border-top:1px solid #fff3;padding:10px 12px 8px}.ops button{grid-column:auto}
+header.open~#shade{display:block;position:fixed;inset:0;background:#0008;z-index:5}}
 #status{background:var(--red);color:light-dark(#fff,#1a0f1a);padding:10px 16px;text-align:center;font-weight:600}
 #upd{background:var(--fill);border-bottom:1px solid var(--line);padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;align-items:center;animation:in .4s var(--ease)}
 </style>
-<header><div class="bar"><b id="brand">Billing</b><span>Version <span id="ver"></span></span><button id="chk">Check for update</button></div>
-<nav aria-label="Sections"><div><a href="#home">Dashboard</a><a href="#bill">New bill</a><a href="#bills">Bills</a><a href="#payments">Payments</a><a href="#ledger">Ledger</a><a href="#items">Items</a><a href="#fields">Customise</a><a href="#setup">Settings</a><i id="ink"></i></div></nav></header>
+<header id="top"><div class="wrap"><b id="brand">Billing</b><button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav"><span><i></i><i></i><i></i></span></button>
+<nav id="nav" aria-label="Sections"><div><a href="#home">Dashboard</a><a href="#bill">New bill</a><a href="#bills">Bills</a><a href="#payments">Payments</a><a href="#ledger">Ledger</a><a href="#items">Items</a><a href="#fields">Customise</a><a href="#setup">Settings</a><i id="ink"></i></div></nav>
+<div class="ops"><span>Version <span id="ver"></span></span><button id="chk">Check for update</button></div></div></header><div id="shade"></div>
 <div id="upd" role="status" hidden><span></span><button class="main" id="updgo" hidden>Update now</button><button class="txt" id="updx">Close</button></div>
 <div id="status" role="status" hidden></div>
 <main>
@@ -60,7 +66,7 @@ details{margin-top:14px;font-size:14px}summary{cursor:pointer;color:var(--plum);
 </style>
 <section id="s-home" hidden>
  <div class="hero"><div><small>To collect from customers</small><b id="h-due">₹0</b><div id="h-areas"></div></div><div><small>Sales today</small><b id="h-day">₹0</b></div><div><small>Sales this month</small><b id="h-mon">₹0</b></div><div><small>Received this month</small><b id="h-rec">₹0</b></div></div>
- <div class="duo"><div class="paper"><div class="head" style="margin-bottom:0"><h3 style="margin:0">Sales</h3><select id="h-range" aria-label="Sales period" style="width:190px"><option value="days">Last 14 days</option><option value="year">This financial year</option></select></div><div id="chart"></div></div>
+ <div class="duo"><div class="paper"><div class="head" style="margin-bottom:0"><h3 style="margin:0">Sales</h3><select id="h-range" aria-label="Sales period" style="width:190px"><option value="days">Last 14 days</option><option value="week">This week</option><option value="month">This month</option><option value="last">Last month</option><option value="year">This financial year</option></select></div><div id="chart"></div></div>
  <div class="paper"><h3>Best sellers this financial year</h3><div id="best"></div></div></div>
  <div class="paper"><div class="head"><h3 style="margin:0">Bills waiting for payment</h3><button class="main" data-go="bill">New bill</button></div><div id="due"></div><p id="duee" class="note">Loading…</p></div>
 </section>
@@ -84,7 +90,7 @@ details{margin-top:14px;font-size:14px}summary{cursor:pointer;color:var(--plum);
 </style>
 <section id="s-bill" class="paper" hidden>
  <div class="head" style="margin:0"><div><span class="note" data-l="inv"></span><br><span id="inv" aria-live="polite">…</span></div><h1 id="b-h" style="font-size:24px">New bill</h1></div>
- <div class="top"><label><span data-l="date"></span><input id="date" type="date"></label><label><span data-l="cust"></span><input id="cust"></label><label data-v="area"><span data-l="area"></span><input id="area" placeholder="Choose or add"></label><label class="w3" data-v="addr"><span data-l="addr"></span><input id="addr" autocomplete="off"></label><label data-v="phone"><span data-l="phone"></span><input id="phone" inputmode="tel" autocomplete="off"></label></div><div class="grid two" id="xtra" style="margin-bottom:18px"></div>
+ <div class="top"><label><span data-l="date"></span><input id="date" type="date"></label><label id="duew" hidden><span data-l="due"></span><input id="duedate" type="date"></label><label><span data-l="cust"></span><input id="cust"></label><label data-v="area"><span data-l="area"></span><input id="area" placeholder="Choose or add"></label><label class="w3" data-v="addr"><span data-l="addr"></span><input id="addr" autocomplete="off"></label><label data-v="phone"><span data-l="phone"></span><input id="phone" inputmode="tel" autocomplete="off"></label></div><div class="grid two" id="xtra" style="margin-bottom:18px"></div>
  <div class="find"><input id="find" placeholder="Search or add an item" aria-label="Search or add an item"><span id="count" class="note"></span></div>
  <div class="row hd"><span>No.</span><span data-l="item"></span><span id="hq" style="text-align:center"></span><span id="hk" class="num"></span><span class="num" data-l="amt"></span></div>
  <div id="pad"></div><p id="padempty" class="note" style="padding:20px 4px">Loading your items…</p>
@@ -97,7 +103,7 @@ details{margin-top:14px;font-size:14px}summary{cursor:pointer;color:var(--plum);
 .b:hover{background:var(--fill)}.b:active{transform:scale(.99)}.b b{color:var(--pen)}
 .sum{display:flex;gap:12px 32px;flex-wrap:wrap;margin:0 0 16px;color:var(--soft)}.sum b{display:block;font-size:28px;line-height:1.2;color:var(--pen);font-variant-numeric:tabular-nums;text-align:left}
 .filt{display:grid;grid-template-columns:minmax(0,1fr) 170px 170px;gap:10px;margin-bottom:14px}
-.vg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}.slot{height:10px;border-radius:5px;background:var(--band);box-shadow:0 3px 8px #0004;position:relative;z-index:1}.feed{overflow:hidden;margin:-5px 10px 0;position:relative}#cv{width:100%;display:block;border:1px solid var(--line)}
+.wabtn{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:6px;background:#14663a;color:#fff;font-weight:600;text-decoration:none;transition:transform .18s var(--ease)}.wabtn:active{transform:scale(.96)}.vg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}.slot{height:10px;border-radius:5px;background:var(--band);box-shadow:0 3px 8px #0004;position:relative;z-index:1}.feed{overflow:hidden;margin:-5px 10px 0;position:relative}#cv{width:100%;display:block;border:1px solid var(--line)}
 #stamp{position:absolute;left:50%;top:52%;translate:-50% -50%;rotate:-14deg;border:6px double var(--ok);color:#1c6b3a;border-color:#1c6b3a;font:400 clamp(36px,7vw,64px)/1 Anton,Impact,sans-serif;padding:10px 22px;border-radius:8px;opacity:.72;pointer-events:none}.thud{animation:thud .5s cubic-bezier(.3,1.5,.5,1)}@keyframes thud{from{transform:scale(2.6);opacity:0}}
 .pr{display:grid;grid-template-columns:1fr auto 40px;gap:8px;align-items:center;border-top:1px solid var(--line);padding:6px 0}.pr small{display:block;color:var(--soft)}.x{padding:0;border:0;font-size:22px;font-weight:400;min-width:40px;background:none;box-shadow:none}
 .meter{height:12px;background:var(--fill);border-radius:6px;overflow:hidden;margin:10px 0 16px}.meter i{display:block;height:100%;background:var(--ok);width:var(--w);transition:width .8s var(--ease)}
@@ -120,20 +126,20 @@ details{margin-top:14px;font-size:14px}summary{cursor:pointer;color:var(--plum);
 </style>
 <section id="s-bills" class="paper" hidden>
  <div class="who"><div><h2 id="w-name">All customers</h2><p class="note" id="w-info" style="margin-top:6px"></p><div class="acts"><a id="w-call" hidden>Call</a><a id="w-wa" class="wa" target="_blank" rel="noopener" hidden>WhatsApp</a></div></div><div class="out" id="b-out" role="group" aria-label="Outstanding by area"></div></div>
- <div class="fb"><label>Search bills<input id="b-q" placeholder="Invoice no. or name"></label><label>Customer<input id="b-cust"></label><label><span data-l="area"></span><input id="b-area"></label><label>Item<input id="b-item"></label><label>Dates<select id="b-per"><option value="all">All dates</option><option value="day">Today</option><option value="week">Last 7 days</option><option value="month">This month</option><option value="last">Last month</option><option value="fy">This financial year</option><option value="own">Choose dates</option></select></label><label class="b-own" hidden>From<input id="b-from" type="date"></label><label class="b-own" hidden>To<input id="b-to" type="date"></label><label class="sortm">Sort by<select id="b-sort"></select></label></div>
- <div class="tools"><div class="seg" id="b-st" role="group" aria-label="Payment status"><button data-st="all">All</button><button data-st="Paid"><i class="dot Paid"></i>Paid</button><button data-st="due"><i class="dot"></i>Unpaid</button></div><button id="b-pick" aria-pressed="false">Select bills</button><button class="main" id="b-new">New bill</button><button id="b-edit">Edit customer</button><button id="b-state">Statement PDF</button><button id="b-xl">Excel</button><button class="txt" id="b-reset" hidden>Clear filters</button></div>
+ <div class="fb"><label>Search bills<input id="b-q" placeholder="Invoice no. or name"></label><label>Customer<input id="b-cust"></label><label><span data-l="area"></span><input id="b-area"></label><label>Item<input id="b-item"></label><label>Dates<select id="b-per"></select></label><label class="b-own" hidden>From<input id="b-from" type="date"></label><label class="b-own" hidden>To<input id="b-to" type="date"></label><label class="sortm">Sort by<select id="b-sort"></select></label></div>
+ <div class="tools"><div class="seg" id="b-st" role="group" aria-label="Payment status"><button data-st="all">All</button><button data-st="Paid"><i class="dot Paid"></i>Paid</button><button data-st="due"><i class="dot"></i>Unpaid</button><button data-st="over" hidden>Overdue</button></div><button id="b-pick" aria-pressed="false">Select bills</button><button class="main" id="b-new">New bill</button><button id="b-edit">Edit customer</button><button id="b-state">Statement PDF</button><button id="b-xl">Excel</button><button class="txt" id="b-reset" hidden>Clear filters</button></div>
  <div class="tb" id="b-tb"><div class="th" id="b-th"></div><div id="blist"></div></div><button id="b-more" hidden style="margin-top:12px">Show more</button><p id="bempty" class="note" style="padding:20px 4px">Loading your bills…</p>
  <div id="selbar" hidden><b id="sel-t" role="status"></b><button id="sel-all">Select all shown</button><button id="sel-pay">Record payment</button><button id="sel-pdf">Download PDF</button><button id="sel-del">Delete</button></div>
 </section>
 <section id="s-payments" class="paper" hidden>
  <div class="who"><div><h2>Payments</h2><p class="note" id="r-info" style="margin-top:6px"></p></div><div class="out got" id="r-out" role="group" aria-label="Received by area"></div></div>
- <div class="fb"><label>Search payments<input id="r-q" placeholder="Invoice no., name or note"></label><label>Customer<input id="r-cust"></label><label><span data-l="area"></span><input id="r-area"></label><label>Paid by<input id="r-mode"></label><label>Dates<select id="r-per"><option value="all">All dates</option><option value="day">Today</option><option value="week">Last 7 days</option><option value="month">This month</option><option value="last">Last month</option><option value="fy">This financial year</option><option value="own">Choose dates</option></select></label><label class="r-own" hidden>From<input id="r-from" type="date"></label><label class="r-own" hidden>To<input id="r-to" type="date"></label><label class="sortm">Sort by<select id="r-sort"></select></label></div>
+ <div class="fb"><label>Search payments<input id="r-q" placeholder="Invoice no., name or note"></label><label>Customer<input id="r-cust"></label><label><span data-l="area"></span><input id="r-area"></label><label>Paid by<input id="r-mode"></label><label>Dates<select id="r-per"></select></label><label class="r-own" hidden>From<input id="r-from" type="date"></label><label class="r-own" hidden>To<input id="r-to" type="date"></label><label class="sortm">Sort by<select id="r-sort"></select></label></div>
  <div class="tools"><button class="main" id="r-new">Record payment</button><button id="r-xl">Excel</button><button class="txt" id="r-reset" hidden>Clear filters</button></div>
  <div class="tb py"><div class="th" id="r-th"></div><div id="rlist"></div></div><button id="r-more" hidden style="margin-top:12px">Show more</button><p id="rempty" class="note" style="padding:20px 4px">Loading your payments…</p>
 </section>
 <section id="s-view" class="paper" hidden>
  <div class="head"><h2 id="v-h">Bill</h2><button class="txt" data-go="bills">All bills</button></div>
- <div class="acts"><button class="main" id="v-pdf">Download PDF to print</button><button id="v-img">Save as image</button><button id="v-copy">Copy as text</button><button id="v-edit">Edit</button><button id="v-del">Delete</button><button id="v-new">New bill</button></div>
+ <div class="acts"><a class="main wabtn" id="v-wa" target="_blank" rel="noopener">Send PDF on WhatsApp</a><button id="v-pdf">Download PDF</button><button id="v-img">Save as image</button><button id="v-copy">Copy as text</button><button id="v-edit">Edit</button><button id="v-del">Delete</button><button id="v-new">New bill</button></div>
  <p id="v-msg" role="status" style="margin-top:10px;font-weight:600"></p>
  <div class="vg"><div><div class="slot"></div><div class="feed"><canvas id="cv" role="img"></canvas><div id="stamp" hidden>PAID</div></div></div>
  <div><h3>Payments</h3><div class="sum" style="margin:0"><div>Received<b id="y-rec">₹0</b></div><div>Balance<b id="y-bal">₹0</b></div></div><div class="meter"><i id="y-m"></i></div><div id="plist"></div>
@@ -146,7 +152,7 @@ details{margin-top:14px;font-size:14px}summary{cursor:pointer;color:var(--plum);
 </style>
 <section id="s-ledger" class="paper" hidden>
  <div class="head"><h2>Ledger</h2><button class="main" id="l-pdf">Download ledger PDF</button></div>
- <div class="grid two" style="margin-bottom:18px"><label>Customer<input id="l-cust"></label><label>Area<input id="l-area"></label><label>Period<select id="l-per"><option value="fy">This financial year</option><option value="month">This month</option><option value="all">All dates</option><option value="own">Choose dates</option></select></label><label class="own" hidden>From<input id="l-from" type="date"></label><label class="own" hidden>To<input id="l-to" type="date"></label></div>
+ <div class="grid two" style="margin-bottom:18px"><label>Customer<input id="l-cust"></label><label>Area<input id="l-area"></label><label>Period<select id="l-per"></select></label><label class="own" hidden>From<input id="l-from" type="date"></label><label class="own" hidden>To<input id="l-to" type="date"></label></div>
  <div class="l hd"><span>Date</span><span>Details</span><span class="num">Billed</span><span class="num">Received</span><span class="num">Balance</span></div><div id="lrows"></div>
  <p id="l-msg" role="status" class="note" style="margin-top:12px"></p>
 </section>
@@ -194,14 +200,17 @@ details{margin-top:14px;font-size:14px}summary{cursor:pointer;color:var(--plum);
  <div class="blk"><h3>Billing</h3>
  <label class="sw"><input type="checkbox" role="switch" id="o-weight"><span>Enter weight, show packets<small>Type 1.25 kg on a bill and it shows 5 packs. When off, you type the quantity and it shows the weight.</small></span></label>
  <label class="sw"><input type="checkbox" role="switch" id="o-discount"><span>Discount<small>Show a discount box on new bills.</small></span></label>
+ <label class="sw"><input type="checkbox" role="switch" id="o-due"><span>Bill due date<small>Put a due date on new bills and mark late ones as overdue.</small></span></label><label id="duedays" style="margin:0 0 10px 66px;max-width:220px" hidden>Days allowed to pay<input id="n-days" type="number" min="0" max="365" step="1" inputmode="numeric"></label>
  <label class="sw"><input type="checkbox" role="switch" id="o-paid"><span>Payments on the printed bill<small>Print the amount received and the balance once a payment is recorded.</small></span></label>
  <label class="sw"><input type="checkbox" role="switch" id="o-motion"><span>Animations<small>Movement and effects in the app.</small></span></label>
  <label style="margin-top:12px;max-width:420px">Paise in each amount<select id="p-round"><option value="down">Drop the paise (697.50 becomes 697)</option><option value="near">Round to nearest rupee</option><option value="none">Keep the paise</option></select></label></div>
  <div class="blk"><h3>Invoice number</h3><div class="grid two"><label>Starts with<input id="n-prefix"></label><label><span id="n-fyl">First number this year</span><input id="n-start" type="number" min="1" step="1" inputmode="numeric"></label></div><p class="note" id="n-eg" style="margin-top:12px"></p></div>
  </div><div>
  <div class="blk"><h3>Shop details</h3><div class="grid"><label>Shop name<input id="p-name"></label><label>Address<input id="p-addr"></label><label>Cell<input id="p-cell" inputmode="tel"></label></div></div>
+ <div class="blk"><h3>Signature</h3><p class="note">Upload a photo or scan of your signature on white paper. It prints on every bill, and everyone who can open this app can see it.</p><div id="g-box" style="background:#fff;border:1px solid var(--line);padding:10px;margin-top:12px;max-width:300px" hidden><img id="g-img" alt="Your signature" style="display:block;max-width:100%;max-height:110px;margin:auto"></div><label style="margin-top:12px">Signature picture<input id="g-file" type="file" accept="image/png,image/jpeg,image/webp"></label><button id="g-del" style="margin-top:10px" hidden>Remove signature</button><p id="g-msg" role="status" style="margin-top:8px;font-weight:600"></p></div>
  <div class="blk"><h3>Backup</h3><p class="note" id="k-info"></p><div class="acts" style="margin-top:12px;align-items:center"><button class="main" id="k-go" hidden>Back up now</button><button id="k-file">Download backup file</button><a id="k-open" target="_blank" rel="noopener" style="color:var(--pen);padding:10px 4px" hidden>Open the Google Sheet</a></div><p id="k-msg" role="status" style="margin-top:8px;font-weight:600"></p></div>
  <div class="blk"><h3>What is new in <span id="ver2"></span></h3><ul id="news" style="margin:0;padding-left:20px"></ul></div>
+ <div class="blk" id="z-blk"><h3>Delete data</h3><p class="note">Clear all items, or all bills and payments, to start again. Settings stay.</p><button id="z-go" class="red" style="margin-top:12px;border-color:var(--red);color:var(--red)">Delete data…</button></div>
  </div></div>
 </section>
 </main>
@@ -214,5 +223,5 @@ dialog{border:2px solid var(--plum);background:var(--paper);color:var(--ink);pad
 #toast{position:fixed;left:50%;bottom:96px;translate:-50% 0;background:var(--ink);color:var(--paper);padding:6px 18px;border-radius:6px;display:flex;gap:10px;align-items:center;z-index:5;max-width:92vw;width:max-content;min-height:56px;box-shadow:0 10px 30px #0005;animation:pop .45s cubic-bezier(.3,1.5,.5,1)}@keyframes pop{from{transform:translateY(80px);opacity:0}}@media(max-width:700px){#toast{bottom:96px}}#toast button{background:none;border:0;color:inherit;text-decoration:underline}</style>
 <dialog id="dlg" aria-labelledby="dlg-h"><form method="dialog"></form></dialog>
 <div id="toast" role="status" hidden><span></span><button>Undo</button></div>
-<script type="module" src="web.js?v=2.3.0-1194231038"></script>
+<script type="module" src="web.js?v=2.4.0-2636073301"></script>
 </body></html>

@@ -25,7 +25,7 @@ Shop data is not in this repository. The values in `config.js` are public by des
 | `items/{id}` | Number, name, rate, rate unit, pack weight in grams |
 | `bills/{id}` | Invoice number, financial year, date, customer, area, lines, total |
 | `pays/{id}` | Bill, date, amount, payment type, note |
-| `settings/{name}` | `shop`, `prefs`, `custom` and `backup` |
+| `settings/{name}` | `shop`, `prefs`, `custom`, `sign` (signature picture) and `backup` |
 | `staff/{email}` | People the owner has approved |
 | `locks/invoice` | Short lock while an invoice number is given out |
 
