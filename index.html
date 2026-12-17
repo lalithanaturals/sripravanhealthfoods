@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Health foods billing</title>
+<meta name="claude:search" content="A billing app for a health foods shop, styled like a printed bill pad in one strong colour. It has a sales dashboard, invoices numbered by financial year, items with weights and rates, a payments list, filters, sorting and outstanding by store, and a customer ledger that downloads as PDF. Labels, extra fields, dropdowns and colours can be changed in the app. Also called an invoice maker, bill book, khata or POS.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700&display=swap">
+<!-- On each release: raise VERSION and NEWS in the script, then set the db document settings/app {latest} to the same number. "Check for update" compares the two. -->
+<style>
+:root{color-scheme:light dark;--acc:#6d2b66;--bg:light-dark(color-mix(in oklab,var(--acc) 15%,#fff),color-mix(in oklab,var(--acc) 22%,#0d0a0d));--paper:light-dark(#fff,color-mix(in oklab,var(--acc) 22%,#1b181b));--ink:light-dark(#231a22,#f6eef4);--soft:light-dark(#62565f,#c3b5c0);--plum:light-dark(var(--acc),color-mix(in oklab,var(--acc) 38%,#fff));--line:light-dark(color-mix(in oklab,var(--acc) 30%,#fff),color-mix(in oklab,var(--acc) 50%,#555));--pen:light-dark(#2433a8,#aab6ff);--red:light-dark(#b92418,#ff8d80);--ok:light-dark(#1c6b3a,#7fd69d);--fill:light-dark(color-mix(in oklab,var(--acc) 7%,#fff),color-mix(in oklab,var(--acc) 34%,#222));--band:color-mix(in oklab,var(--acc) 84%,#000);--ease:cubic-bezier(.2,.8,.2,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{overflow-y:scroll}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,Arial,sans-serif;overflow-x:clip;transition:background .5s}
+h1,h2,h3{font:400 34px/1.05 Anton,Impact,sans-serif;color:var(--plum);margin:0;overflow-wrap:anywhere}h3{font:700 19px/1.2 Archivo,Arial,sans-serif;margin:0 0 12px}p{margin:0}[hidden]{display:none!important}
+input,select,button{font:inherit;color:inherit;min-height:44px;border-radius:6px}
+input,select{width:100%;background:var(--paper);border:1px solid var(--line);padding:8px 10px;font-size:16px;transition:border-color .2s,box-shadow .2s}input:focus,select:focus{border-color:var(--pen);box-shadow:0 0 0 4px color-mix(in oklab,var(--pen) 18%,transparent);outline:0}
+button{cursor:pointer;background:var(--paper);border:1px solid var(--plum);color:var(--plum);padding:8px 16px;font-weight:600;position:relative;overflow:hidden;transition:transform .18s var(--ease),box-shadow .18s,background .2s}
+button:hover{box-shadow:0 4px 14px color-mix(in oklab,var(--acc) 26%,transparent)}button:active{transform:scale(.96)}button.main{background:var(--band);border-color:var(--band);color:#fff}button:disabled{opacity:.55;cursor:default}
+button.txt{border:0;background:none;padding:8px;text-decoration:underline;text-underline-offset:3px;box-shadow:none}
+button .rip{position:absolute;width:20px;height:20px;margin:-10px;border-radius:50%;background:currentColor;opacity:.3;pointer-events:none;animation:rip .6s ease-out forwards}@keyframes rip{to{transform:scale(22);opacity:0}}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+label{display:block;font-size:14px;color:var(--soft)}label input,label select{margin-top:4px;color:var(--ink)}
+main{max-width:1240px;margin:0 auto;padding:24px 16px 48px}
+.paper{background:var(--paper);border:2px solid var(--plum);outline:1px solid var(--plum);outline-offset:-7px;padding:26px 24px;transition:background .5s,border-color .5s}
+main>section{animation:in .45s var(--ease)}@keyframes in{from{opacity:0;transform:translateY(18px)}}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}.note{color:var(--soft);font-size:15px;max-width:64ch}
+.num{font-variant-numeric:tabular-nums;text-align:right}.red{color:var(--red)}.ok{color:var(--ok)}.acts{display:flex;flex-wrap:wrap;gap:8px}.grid{display:grid;gap:14px}.two{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+.sw{display:flex;gap:14px;align-items:center;min-height:52px;color:var(--ink);font-size:16px;cursor:pointer}.sw small{display:block;color:var(--soft);font-size:14px}.sw input{appearance:none;flex:none;width:52px;height:30px;min-height:30px;margin:0;padding:0;border-radius:15px;background:var(--line);border:0;position:relative;transition:background .25s}.sw input::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0005;transition:transform .3s cubic-bezier(.3,1.6,.6,1)}.sw input:checked{background:var(--band)}.sw input:checked::after{transform:translateX(22px)}.sw input:focus-visible{outline:3px solid var(--pen)}
+.tag{display:inline-block;font-size:14px;font-weight:600;color:var(--red);white-space:nowrap}.tag.Paid{color:var(--ok)}
+@media(max-width:600px){main{padding:12px 8px 40px}.paper{padding:20px 14px}h1,h2{font-size:28px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}.still *,.still *::before,.still *::after{animation:none!important;transition:none!important}
+</style></head><body>
+
+<style>
+header{background:var(--band);color:#fff;transition:background .5s}.bar,nav>div{max-width:1240px;margin:auto;padding:0 16px}
+.bar{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding-top:14px}.bar b{font:400 26px/1.1 Anton,Impact,sans-serif;flex:1 1 240px}.bar span{font-size:15px}.bar button{background:none;border-color:#fff9;color:#fff;min-height:44px;padding:4px 14px;font-size:15px}
+@media(max-width:600px){.bar b{flex:1 1 100%;font-size:24px}.bar span{flex:1}.bar button{border:0;text-decoration:underline;padding-inline:0}nav a{padding-inline:10px}}
+nav{overflow-x:auto;scrollbar-width:none}nav>div{display:flex;position:relative;width:max-content;min-width:min(100%,1240px);padding:0 4px}
+nav a{padding:13px 13px 12px;color:#fff;opacity:.85;text-decoration:none;font-weight:600;white-space:nowrap}nav a[aria-current]{opacity:1}header :focus-visible{outline-color:#fff;outline-offset:-3px}
+#ink{position:absolute;bottom:0;left:0;height:4px;width:1px;background:#fff;transform-origin:0 0;transition:transform .45s var(--ease)}
+#status{background:var(--red);color:light-dark(#fff,#1a0f1a);padding:10px 16px;text-align:center;font-weight:600}
+#upd{background:var(--fill);border-bottom:1px solid var(--line);padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;align-items:center;animation:in .4s var(--ease)}
+</style>
+<header><div class="bar"><b id="brand">Billing</b><span>Version <span id="ver"></span></span><button id="chk">Check for update</button></div>
+<nav aria-label="Sections"><div><a href="#home">Dashboard</a><a href="#bill">New bill</a><a href="#bills">Bills</a><a href="#payments">Payments</a><a href="#ledger">Ledger</a><a href="#items">Items</a><a href="#fields">Customise</a><a href="#setup">Settings</a><i id="ink"></i></div></nav></header>
+<div id="upd" role="status" hidden><span></span><button class="main" id="updgo" hidden>Update now</button><button class="txt" id="updx">Close</button></div>
+<div id="status" role="status" hidden></div>
+<main>
+
+<style>
+#s-home{display:grid;gap:18px}.hero{background:var(--band);color:#fff;padding:26px 24px;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:18px 26px;align-items:end;transition:background .5s}
+.hero b{display:block;font-size:27px;line-height:1.15;font-variant-numeric:tabular-nums}.hero>:first-child b{font:400 clamp(44px,7vw,72px)/1.05 Anton,Impact,sans-serif}.hero small{font-size:14px}#h-areas{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:6px;font-size:15px}
+.duo{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}.duo>*{animation:in .6s var(--ease) backwards}.duo>:nth-child(2){animation-delay:.08s}
+.ch{display:flex;align-items:flex-end;gap:2px;height:210px;border-bottom:1px solid var(--line);margin-top:34px;position:relative}.ch::before{content:attr(data-max);position:absolute;top:-24px;left:0;right:0;border-bottom:1px dashed var(--line);font-size:13px;color:var(--soft);line-height:24px;height:24px}
+.ch button{flex:1;height:100%;min-height:0;border:0;background:none;padding:0;border-radius:0;display:flex;align-items:flex-end;justify-content:center;overflow:visible;box-shadow:none;transform:none!important}.ch i{display:block;width:min(70%,26px);height:var(--h);background:var(--plum);border-radius:4px 4px 0 0;transform-origin:bottom;animation:grow .7s var(--ease) backwards;animation-delay:calc(var(--n)*28ms)}@keyframes grow{from{transform:scaleY(0)}}
+.ch button:hover i,.ch button:focus-visible i{background:var(--pen)}#tip{position:absolute;z-index:2;bottom:calc(100% + 4px);background:var(--ink);color:var(--paper);font-size:14px;line-height:1.3;padding:6px 10px;border-radius:6px;white-space:nowrap;pointer-events:none;transform:translateX(-50%);transition:left .2s var(--ease)}
+.xl{display:flex;gap:2px;font-size:13px;color:var(--soft)}.xl span{flex:1;text-align:center;padding-top:5px}
+.hb{margin-bottom:12px}.hb div{display:flex;justify-content:space-between;gap:10px;font-size:15px}.hb i{display:block;height:10px;margin-top:3px;width:var(--w);background:var(--plum);border-radius:0 4px 4px 0;transform-origin:left;animation:growx .8s var(--ease) backwards}@keyframes growx{from{transform:scaleX(0)}}
+details{margin-top:14px;font-size:14px}summary{cursor:pointer;color:var(--plum);min-height:32px}details table{width:100%;border-collapse:collapse}details td,details th{border-top:1px solid var(--line);padding:4px;text-align:left}details td+td,details th+th{text-align:right}
+@media(max-width:820px){.hero{grid-template-columns:repeat(3,minmax(0,1fr));padding:20px 16px}.hero>:first-child{grid-column:1/-1}.hero b{font-size:20px}.duo{grid-template-columns:minmax(0,1fr)}.xl span:nth-child(even){visibility:hidden}}
+</style>
+<section id="s-home" hidden>
+ <div class="hero"><div><small>To collect from customers</small><b id="h-due">₹0</b><div id="h-areas"></div></div><div><small>Sales today</small><b id="h-day">₹0</b></div><div><small>Sales this month</small><b id="h-mon">₹0</b></div><div><small>Received this month</small><b id="h-rec">₹0</b></div></div>
+ <div class="duo"><div class="paper"><div class="head" style="margin-bottom:0"><h3 style="margin:0">Sales</h3><select id="h-range" aria-label="Sales period" style="width:190px"><option value="days">Last 14 days</option><option value="year">This financial year</option></select></div><div id="chart"></div></div>
+ <div class="paper"><h3>Best sellers this financial year</h3><div id="best"></div></div></div>
+ <div class="paper"><div class="head"><h3 style="margin:0">Bills waiting for payment</h3><button class="main" data-go="bill">New bill</button></div><div id="due"></div><p id="duee" class="note">Loading…</p></div>
+</section>
+
+<style>
+.top{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:18px 0}.top>*{grid-column:span 2}.top>.w3{grid-column:span 4}
+#inv{color:var(--red);font:400 34px/1.1 Anton,Impact,sans-serif;display:inline-block}.flip{animation:flip .5s var(--ease)}@keyframes flip{from{transform:rotateX(90deg);opacity:0}}
+.row{display:grid;grid-template-columns:34px minmax(0,1fr) 160px 100px 100px;gap:10px;align-items:center;padding:7px 4px;border-top:1px solid var(--line);transition:background .35s}
+.row.hd{border-top:2px solid var(--plum);color:var(--plum);font-weight:700;font-size:15px}
+.row small{display:block;color:var(--soft);font-size:14px}.row b{font-weight:600}.row i{font-style:normal;color:var(--plum)}
+.row.on{background:var(--fill)}.row.on .k,.row.on .a,.row.on .q{color:var(--pen);font-weight:700}.row .k.bad{color:var(--red)!important}
+.step{display:grid;grid-template-columns:44px 1fr 44px}.step button{padding:0;font-size:20px;border-color:var(--line);box-shadow:none}.step input{text-align:center;padding:8px 2px;border-inline:0;border-radius:0;box-shadow:none!important;appearance:textfield}.step input::-webkit-inner-spin-button{display:none}
+.step button:first-child{border-radius:6px 0 0 6px}.step button:last-child{border-radius:0 6px 6px 0}.bump{animation:bump .35s var(--ease)}@keyframes bump{40%{transform:scale(1.18)}}
+.tot{position:sticky;bottom:0;background:var(--paper);border-top:2px solid var(--plum);padding:14px 4px;display:grid;grid-template-columns:1fr auto;gap:8px 20px;align-items:center;z-index:2}
+#total{font-size:36px;line-height:1.1;font-weight:700;color:var(--pen);font-variant-numeric:tabular-nums}#words{font-size:14px;color:var(--soft)}
+#msg{grid-column:1/-1;font-weight:600}#msg:empty{display:none}.dis{width:150px;margin:0 4px 14px auto;padding-top:12px}
+.find{display:flex;gap:10px;align-items:center;margin-bottom:12px}.find input{max-width:340px}
+@media(max-width:700px){.top{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}.top>*,.top>.w3{grid-column:span 1}.top>.w3{grid-column:1/-1;order:1}#inv{font-size:28px}
+.row.hd{display:none}#pad .row{grid-template-columns:24px minmax(0,1fr) 138px;gap:4px 8px}#pad .k{grid-column:2;text-align:left}#pad .a{grid-column:3}#pad .row:not(.on) .k,#pad .row:not(.on) .a{display:none}
+#words{display:none}.tot{gap:8px;padding:10px 2px}#total{font-size:28px}.tot button{padding-inline:12px}#count{font-size:13px;flex:none}}
+</style>
+<section id="s-bill" class="paper" hidden>
+ <div class="head" style="margin:0"><div><span class="note" data-l="inv"></span><br><span id="inv" aria-live="polite">…</span></div><h1 id="b-h" style="font-size:24px">New bill</h1></div>
+ <div class="top"><label><span data-l="date"></span><input id="date" type="date"></label><label><span data-l="cust"></span><input id="cust"></label><label data-v="area"><span data-l="area"></span><input id="area" placeholder="Choose or add"></label><label class="w3" data-v="addr"><span data-l="addr"></span><input id="addr" autocomplete="off"></label><label data-v="phone"><span data-l="phone"></span><input id="phone" inputmode="tel" autocomplete="off"></label></div><div class="grid two" id="xtra" style="margin-bottom:18px"></div>
+ <div class="find"><input id="find" placeholder="Search or add an item" aria-label="Search or add an item"><span id="count" class="note"></span></div>
+ <div class="row hd"><span>No.</span><span data-l="item"></span><span id="hq" style="text-align:center"></span><span id="hk" class="num"></span><span class="num" data-l="amt"></span></div>
+ <div id="pad"></div><p id="padempty" class="note" style="padding:20px 4px">Loading your items…</p>
+ <label class="dis" id="disw" hidden><span data-l="disc"></span> ₹<input id="disc" type="number" min="0" step="any" inputmode="decimal"></label>
+ <div class="tot"><div><div id="total">₹0</div><div id="words"></div></div><div class="acts"><button id="clear">Clear</button><button id="save" class="main">Save bill</button></div><div id="msg" class="red" role="alert"></div></div>
+</section>
+
+<style>
+.b{display:grid;grid-template-columns:140px 100px minmax(0,1fr) 90px 110px;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;color:var(--ink);font-weight:400;padding:12px 4px;background:none;box-shadow:none}
+.b:hover{background:var(--fill)}.b:active{transform:scale(.99)}.b b{color:var(--pen)}
+.sum{display:flex;gap:12px 32px;flex-wrap:wrap;margin:0 0 16px;color:var(--soft)}.sum b{display:block;font-size:28px;line-height:1.2;color:var(--pen);font-variant-numeric:tabular-nums;text-align:left}
+.filt{display:grid;grid-template-columns:minmax(0,1fr) 170px 170px;gap:10px;margin-bottom:14px}
+.vg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}.slot{height:10px;border-radius:5px;background:var(--band);box-shadow:0 3px 8px #0004;position:relative;z-index:1}.feed{overflow:hidden;margin:-5px 10px 0;position:relative}#cv{width:100%;display:block;border:1px solid var(--line)}
+#stamp{position:absolute;left:50%;top:52%;translate:-50% -50%;rotate:-14deg;border:6px double var(--ok);color:#1c6b3a;border-color:#1c6b3a;font:400 clamp(36px,7vw,64px)/1 Anton,Impact,sans-serif;padding:10px 22px;border-radius:8px;opacity:.72;pointer-events:none}.thud{animation:thud .5s cubic-bezier(.3,1.5,.5,1)}@keyframes thud{from{transform:scale(2.6);opacity:0}}
+.pr{display:grid;grid-template-columns:1fr auto 40px;gap:8px;align-items:center;border-top:1px solid var(--line);padding:6px 0}.pr small{display:block;color:var(--soft)}.x{padding:0;border:0;font-size:22px;font-weight:400;min-width:40px;background:none;box-shadow:none}
+.meter{height:12px;background:var(--fill);border-radius:6px;overflow:hidden;margin:10px 0 16px}.meter i{display:block;height:100%;background:var(--ok);width:var(--w);transition:width .8s var(--ease)}
+@media(max-width:760px){.b{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}.b>:nth-child(1){grid-row:2;font-size:14px}.b>:nth-child(2){display:none}.b>:nth-child(3){grid-row:1}.b>:nth-child(5){grid-column:2;grid-row:1}.b>:nth-child(4){grid-column:2;grid-row:2;text-align:right}.filt{grid-template-columns:1fr 1fr}.filt input{grid-column:1/-1}.vg{grid-template-columns:minmax(0,1fr)}.vg>:nth-child(2){order:-1}.sum b{font-size:22px}}
+</style>
+<style>
+.who{display:flex;flex-wrap:wrap;gap:18px 28px;justify-content:space-between;align-items:flex-start;margin-bottom:20px}.who>:first-child{flex:1 1 300px}.who .acts{margin-top:12px}.who a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:6px;background:var(--fill);color:var(--ink);font-weight:600;text-decoration:none}.who a.wa{color:var(--ok)}
+.out{flex:0 1 330px;background:var(--fill);border:1px solid var(--line);padding:14px 18px}.out button{display:flex;justify-content:space-between;gap:16px;width:100%;border:0;background:none;box-shadow:none;padding:4px 6px;min-height:44px;align-items:center;color:var(--ink);font-weight:500}.out button[aria-pressed=true]{background:var(--paper);box-shadow:inset 0 0 0 2px var(--plum)}.out .all{border-top:1px solid var(--line);border-radius:0;font-weight:700}.out .all b{font-size:26px;color:var(--red)}.out.got .all b{color:var(--ok)}
+.fb{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:12px;margin-bottom:14px;align-items:end}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}.tools label{width:210px}
+.seg{display:inline-flex;background:var(--fill);border-radius:8px;padding:3px}.seg button{border:0;background:none;color:var(--soft);display:flex;align-items:center;gap:8px;min-height:44px;box-shadow:none}.seg button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 4px #0003}
+.dot{flex:none;display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--red)}.dot.Paid{background:var(--ok)}.dot.Part{background:light-dark(#b26a00,#f0b45a)}
+.tb{--c:108px 130px 122px minmax(0,1fr) minmax(0,1.1fr) 92px 92px 104px 156px}.tb.sel{--c:34px 108px 130px 122px minmax(0,1fr) minmax(0,1.1fr) 92px 92px 104px 156px}.tb.py{--c:108px 130px 122px minmax(0,1fr) 130px minmax(0,1fr) 110px 96px}
+.th,.tr{display:grid;grid-template-columns:var(--c);gap:10px;align-items:center;padding:4px 6px}.th{background:var(--fill);border-top:2px solid var(--plum)}.th button,.th span{border:0;background:none;box-shadow:none;padding:4px 0;font-size:14px;font-weight:700;color:var(--plum);text-align:left;white-space:nowrap}.th .num{text-align:right}.th button::after{content:' ↕';opacity:.6}.th button.up::after{content:' ↑';opacity:1}.th button.dn::after{content:' ↓';opacity:1}
+.tr{border-top:1px solid var(--line);min-height:60px;transition:background .25s}.tr:hover{background:var(--fill)}.tr.picked{background:color-mix(in oklab,var(--pen) 12%,var(--paper))}.tr .d{display:flex;gap:8px;align-items:center;white-space:nowrap}.tr .open{border:0;background:none;box-shadow:none;padding:4px 0;color:var(--pen);text-align:left;white-space:nowrap}.tr small{display:block;font-size:13px;color:var(--soft)}.tr .ba{font-weight:700}.tr .go{display:flex;justify-content:flex-end;gap:2px}.tr .go button{padding:4px 10px}.ic{border:0;background:none;box-shadow:none;min-width:40px;display:grid;place-items:center}.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ck,.tr .ck{width:24px;height:24px;min-height:24px;accent-color:var(--plum);padding:0;box-shadow:none}.tb:not(.sel) .ckc{display:none}.sortm{display:none}
+#selbar{position:sticky;bottom:0;z-index:2;background:var(--band);color:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;animation:in .3s var(--ease)}#selbar b{flex:1 1 200px}#selbar button{background:none;border-color:#fff9;color:#fff}
+@media(max-width:980px){.th{display:none}.sortm{display:block}.tr,.tb.sel .tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:4px 10px;padding:12px 4px}.tb.sel .tr{padding-left:40px;position:relative}.ckc{position:absolute;left:6px;top:16px}.tr>[data-h]::before{content:attr(data-h);display:block;font-size:13px;color:var(--soft);font-weight:400}.tr .num{text-align:left}.tr .wide{grid-column:span 2}.tr .go{grid-column:1/-1;justify-content:flex-start}.tr .go button{min-height:44px}.tr .im{grid-column:1/-1}}
+@media(max-width:600px){.fb{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fb>:first-child{grid-column:1/-1}.tr,.tb.sel .tr{grid-template-columns:repeat(6,minmax(0,1fr))}.tr>*{grid-column:span 3}.tr>.num{grid-column:span 2}.tr .wide{grid-column:span 3}.tr .open{order:-2}.tr .d{order:-1;justify-content:flex-end}.tr>.num,.tr .im{order:1}.tr .go{order:2}.tools>*{flex:1 1 auto}.tools label{width:100%}.seg button{flex:1;justify-content:center;padding-inline:8px}.out{flex:1 1 100%}}
+</style>
+<section id="s-bills" class="paper" hidden>
+ <div class="who"><div><h2 id="w-name">All customers</h2><p class="note" id="w-info" style="margin-top:6px"></p><div class="acts"><a id="w-call" hidden>Call</a><a id="w-wa" class="wa" target="_blank" rel="noopener" hidden>WhatsApp</a></div></div><div class="out" id="b-out" role="group" aria-label="Outstanding by area"></div></div>
+ <div class="fb"><label>Search bills<input id="b-q" placeholder="Invoice no. or name"></label><label>Customer<input id="b-cust"></label><label><span data-l="area"></span><input id="b-area"></label><label>Item<input id="b-item"></label><label>Dates<select id="b-per"><option value="all">All dates</option><option value="day">Today</option><option value="week">Last 7 days</option><option value="month">This month</option><option value="last">Last month</option><option value="fy">This financial year</option><option value="own">Choose dates</option></select></label><label class="b-own" hidden>From<input id="b-from" type="date"></label><label class="b-own" hidden>To<input id="b-to" type="date"></label><label class="sortm">Sort by<select id="b-sort"></select></label></div>
+ <div class="tools"><div class="seg" id="b-st" role="group" aria-label="Payment status"><button data-st="all">All</button><button data-st="Paid"><i class="dot Paid"></i>Paid</button><button data-st="due"><i class="dot"></i>Unpaid</button></div><button id="b-pick" aria-pressed="false">Select bills</button><button class="main" id="b-new">New bill</button><button id="b-edit">Edit customer</button><button id="b-state">Statement PDF</button><button id="b-xl">Excel</button><button class="txt" id="b-reset" hidden>Clear filters</button></div>
+ <div class="tb" id="b-tb"><div class="th" id="b-th"></div><div id="blist"></div></div><button id="b-more" hidden style="margin-top:12px">Show more</button><p id="bempty" class="note" style="padding:20px 4px">Loading your bills…</p>
+ <div id="selbar" hidden><b id="sel-t" role="status"></b><button id="sel-all">Select all shown</button><button id="sel-pay">Record payment</button><button id="sel-pdf">Download PDF</button><button id="sel-del">Delete</button></div>
+</section>
+<section id="s-payments" class="paper" hidden>
+ <div class="who"><div><h2>Payments</h2><p class="note" id="r-info" style="margin-top:6px"></p></div><div class="out got" id="r-out" role="group" aria-label="Received by area"></div></div>
+ <div class="fb"><label>Search payments<input id="r-q" placeholder="Invoice no., name or note"></label><label>Customer<input id="r-cust"></label><label><span data-l="area"></span><input id="r-area"></label><label>Paid by<input id="r-mode"></label><label>Dates<select id="r-per"><option value="all">All dates</option><option value="day">Today</option><option value="week">Last 7 days</option><option value="month">This month</option><option value="last">Last month</option><option value="fy">This financial year</option><option value="own">Choose dates</option></select></label><label class="r-own" hidden>From<input id="r-from" type="date"></label><label class="r-own" hidden>To<input id="r-to" type="date"></label><label class="sortm">Sort by<select id="r-sort"></select></label></div>
+ <div class="tools"><button class="main" id="r-new">Record payment</button><button id="r-xl">Excel</button><button class="txt" id="r-reset" hidden>Clear filters</button></div>
+ <div class="tb py"><div class="th" id="r-th"></div><div id="rlist"></div></div><button id="r-more" hidden style="margin-top:12px">Show more</button><p id="rempty" class="note" style="padding:20px 4px">Loading your payments…</p>
+</section>
+<section id="s-view" class="paper" hidden>
+ <div class="head"><h2 id="v-h">Bill</h2><button class="txt" data-go="bills">All bills</button></div>
+ <div class="acts"><button class="main" id="v-pdf">Download PDF to print</button><button id="v-img">Save as image</button><button id="v-copy">Copy as text</button><button id="v-edit">Edit</button><button id="v-del">Delete</button><button id="v-new">New bill</button></div>
+ <p id="v-msg" role="status" style="margin-top:10px;font-weight:600"></p>
+ <div class="vg"><div><div class="slot"></div><div class="feed"><canvas id="cv" role="img"></canvas><div id="stamp" hidden>PAID</div></div></div>
+ <div><h3>Payments</h3><div class="sum" style="margin:0"><div>Received<b id="y-rec">₹0</b></div><div>Balance<b id="y-bal">₹0</b></div></div><div class="meter"><i id="y-m"></i></div><div id="plist"></div>
+ <form id="pay" class="grid two" style="margin-top:14px"><label>Amount received ₹<input id="y-amt" type="number" min="0" step="any" inputmode="decimal" required></label><label>Payment date<input id="y-date" type="date" required></label><label>Paid by<input id="y-mode" placeholder="Choose or add"></label><label>Reference or note<input id="y-ref" autocomplete="off"></label><button class="main" style="grid-column:1/-1">Record payment</button></form><p id="y-msg" class="red" role="alert"></p></div></div>
+</section>
+
+<style>
+.l{display:grid;grid-template-columns:104px minmax(0,1fr) 110px 110px 120px;gap:10px;padding:10px 4px;border-top:1px solid var(--line)}.l.hd{font-weight:700;color:var(--plum);border-top:2px solid var(--plum)}.l.ft{font-weight:700;border-top:2px solid var(--plum);background:var(--fill)}.l small{display:block;color:var(--soft);font-size:14px}
+@media(max-width:700px){.l{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 8px;font-size:15px}.l.hd{font-size:13px}.l>:nth-child(1){grid-column:1}.l>:nth-child(2){grid-column:2/4}}
+</style>
+<section id="s-ledger" class="paper" hidden>
+ <div class="head"><h2>Ledger</h2><button class="main" id="l-pdf">Download ledger PDF</button></div>
+ <div class="grid two" style="margin-bottom:18px"><label>Customer<input id="l-cust"></label><label>Area<input id="l-area"></label><label>Period<select id="l-per"><option value="fy">This financial year</option><option value="month">This month</option><option value="all">All dates</option><option value="own">Choose dates</option></select></label><label class="own" hidden>From<input id="l-from" type="date"></label><label class="own" hidden>To<input id="l-to" type="date"></label></div>
+ <div class="l hd"><span>Date</span><span>Details</span><span class="num">Billed</span><span class="num">Received</span><span class="num">Balance</span></div><div id="lrows"></div>
+ <p id="l-msg" role="status" class="note" style="margin-top:12px"></p>
+</section>
+
+<style>
+.it{display:grid;grid-template-columns:62px minmax(0,1fr) 104px 100px 104px 92px 44px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.it.hd{color:var(--plum);font-weight:700;font-size:14px;line-height:1.2;align-items:end;border-top:2px solid var(--plum)}.it span.t{display:none}.it.need [data-f=rate]{border:2px solid var(--red)}
+#add{display:grid;grid-template-columns:minmax(0,1fr) 110px 110px 120px auto;gap:10px;align-items:end;background:var(--fill);padding:14px;margin:18px 0}
+#need{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-weight:600}
+@media(max-width:760px){.it.hd{display:none}.it{grid-template-columns:62px 1fr 1fr 44px;padding:14px 0}.it span.t{display:block;font-size:13px;color:var(--soft)}
+.it>:nth-child(2){grid-column:2/4}.it>:nth-child(7){grid-column:4;grid-row:1}.it>:nth-child(3){grid-column:1/3;grid-row:2}.it>:nth-child(4){grid-column:3/5;grid-row:2}.it>:nth-child(5){grid-column:1/3;grid-row:3}.it>:nth-child(6){grid-column:3/5;grid-row:3;text-align:left}
+#add{grid-template-columns:1fr 1fr}#add>:first-child,#add button{grid-column:1/-1}}
+</style>
+<section id="s-items" class="paper" hidden>
+ <h2>Items, weights and rates</h2>
+ <p class="note" style="margin-top:8px">Change anything here and it saves by itself. New bills use the new rate; bills already saved keep the old one. Leave pack weight empty on a per-kg item to sell it loose by the kilo.</p>
+ <form id="add"><label>New item<input id="a-name" autocomplete="off" required></label><label>Rate is per<select id="a-by"></select></label><label>Rate ₹<input id="a-rate" type="number" min="0" step="any" inputmode="decimal"></label><label>Pack weight, g<input id="a-g" type="number" min="0" step="any" inputmode="decimal"></label><button class="main">Add item</button><p id="a-msg" class="red" role="alert" style="grid-column:1/-1" hidden></p></form>
+ <div id="need" hidden><span class="red"></span><button class="txt" id="needb" aria-pressed="false">Show only these</button></div>
+ <div class="find" style="margin-top:8px"><input id="find2" placeholder="Search or add an item" aria-label="Search or add an item"></div>
+ <div class="it hd"><span>No.</span><span>Item</span><span>Rate is per</span><span>Rate ₹</span><span>Pack weight, g</span><span class="num">One pack costs</span><span></span></div>
+ <div id="list"></div><p id="listempty" class="note" style="padding:20px 0">Loading your items…</p>
+</section>
+
+<style>
+.cg{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:18px}.cg>:last-child{position:sticky;top:16px}#pv{width:100%;display:block;border:1px solid var(--line);margin-top:8px}
+.blk{border-top:2px solid var(--plum);padding:18px 0 22px}.fr{display:grid;grid-template-columns:130px minmax(0,1fr) 110px;gap:10px;align-items:center;padding:4px 0}.fr .sw{min-height:44px;font-size:15px;gap:8px}
+.ar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;padding:10px 0;border-top:1px solid var(--line);align-items:end}.ar .wide{grid-column:1/-1}
+.col{display:flex;flex-wrap:wrap;gap:10px}.col button{color:#fff;border:3px solid var(--paper);box-shadow:0 0 0 1px var(--line);min-width:84px}.col button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+@media(max-width:860px){.cg{grid-template-columns:minmax(0,1fr)}.cg>:last-child{position:static}.fr{grid-template-columns:92px minmax(0,1fr) 92px;font-size:15px}}
+</style>
+<section id="s-fields" class="paper" hidden>
+ <h2>Customise</h2><p class="note" style="margin-top:8px">Rename, hide or add fields. Every change saves by itself and shows on the sample bill.</p>
+ <div class="cg"><div>
+ <div class="blk"><h3>Field names</h3><div id="labs"></div></div>
+ <div class="blk"><h3>Your own fields</h3><p class="note">Add anything else you need on a bill, such as vehicle no. or order no.</p><div id="exs"></div><button id="ex-add" style="margin-top:12px">Add a field</button></div>
+ <div class="blk"><h3>Customer and areas</h3><div class="grid two"><label>Customer name filled in by default<input id="c-cust"></label><label>Area chosen by default<input id="c-area" placeholder="None"></label></div><p class="note" style="margin:16px 0 4px">Choosing an area on a bill fills in its address and phone.</p><div id="ars"></div><button id="ar-add" style="margin-top:12px">Add an area</button></div>
+ <div class="blk"><h3>Payment types and units</h3><div class="grid two"><label>Payment types, separated by commas<input id="c-modes"></label><label>Name for pack<input id="c-pack"></label><label>Name for box<input id="c-box"></label><label>Name for piece<input id="c-piece"></label></div></div>
+ <div class="blk"><h3>Look</h3><div class="col" id="cols" role="group" aria-label="Colour"></div><label style="margin-top:16px">Note at the bottom of every bill<input id="c-foot" placeholder="For example: Thank you"></label></div>
+ </div><div><h3 style="margin:0">Sample bill</h3><canvas id="pv" role="img" aria-label="Sample of the printed bill"></canvas></div></div>
+</section>
+
+<section id="s-setup" class="paper" hidden>
+ <h2>Settings</h2>
+ <div class="cg"><div>
+ <div class="blk"><h3>Billing</h3>
+ <label class="sw"><input type="checkbox" role="switch" id="o-weight"><span>Enter weight, show packets<small>Type 1.25 kg on a bill and it shows 5 packs. When off, you type the quantity and it shows the weight.</small></span></label>
+ <label class="sw"><input type="checkbox" role="switch" id="o-discount"><span>Discount<small>Show a discount box on new bills.</small></span></label>
+ <label class="sw"><input type="checkbox" role="switch" id="o-paid"><span>Payments on the printed bill<small>Print the amount received and the balance once a payment is recorded.</small></span></label>
+ <label class="sw"><input type="checkbox" role="switch" id="o-motion"><span>Animations<small>Movement and effects in the app.</small></span></label>
+ <label style="margin-top:12px;max-width:420px">Paise in each amount<select id="p-round"><option value="down">Drop the paise (697.50 becomes 697)</option><option value="near">Round to nearest rupee</option><option value="none">Keep the paise</option></select></label></div>
+ <div class="blk"><h3>Invoice number</h3><div class="grid two"><label>Starts with<input id="n-prefix"></label><label><span id="n-fyl">First number this year</span><input id="n-start" type="number" min="1" step="1" inputmode="numeric"></label></div><p class="note" id="n-eg" style="margin-top:12px"></p></div>
+ </div><div>
+ <div class="blk"><h3>Shop details</h3><div class="grid"><label>Shop name<input id="p-name"></label><label>Address<input id="p-addr"></label><label>Cell<input id="p-cell" inputmode="tel"></label></div></div>
+ <div class="blk"><h3>What is new in <span id="ver2"></span></h3><ul id="news" style="margin:0;padding-left:20px"></ul></div>
+ </div></div>
+</section>
+</main>
+<style>
+.cb{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23857a83' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='9' r='6'/%3E%3Cpath d='m14 14 4 4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:38px;text-overflow:ellipsis}
+#pop{position:fixed;z-index:9;background:var(--paper);border:1px solid var(--line);border-radius:8px;box-shadow:0 14px 34px #0004;overflow-y:auto;max-height:320px;padding:6px;animation:drop .22s var(--ease)}@keyframes drop{from{opacity:0;transform:translateY(-8px)}}
+#pop div{padding:10px 12px;border-radius:5px;cursor:pointer;min-height:44px;color:var(--ink);font-size:16px}#pop small{display:block;color:var(--soft);font-size:14px}#pop .hi{background:var(--fill)}#pop .add{color:var(--plum);font-weight:700;display:flex;gap:10px;align-items:center;background:var(--fill)}#pop .add.hi{outline:2px solid var(--plum);outline-offset:-2px}#pop .add::before{content:'+';flex:none;width:26px;height:26px;border-radius:50%;background:var(--band);color:#fff;text-align:center;line-height:24px;font-size:19px}#pop p{padding:10px 12px;color:var(--soft);font-size:15px}
+dialog{border:2px solid var(--plum);background:var(--paper);color:var(--ink);padding:24px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 32px);border-radius:4px;box-shadow:0 24px 70px #0007}dialog[open]{animation:in .3s var(--ease)}dialog::backdrop{background:#0008}dialog .w{grid-column:1/-1}dialog h3{font-size:22px}
+.flash{animation:flash 1.4s ease-out}@keyframes flash{0%,40%{background:color-mix(in oklab,var(--pen) 24%,var(--paper))}}
+#toast{position:fixed;left:50%;bottom:96px;translate:-50% 0;background:var(--ink);color:var(--paper);padding:6px 18px;border-radius:6px;display:flex;gap:10px;align-items:center;z-index:5;max-width:92vw;width:max-content;min-height:56px;box-shadow:0 10px 30px #0005;animation:pop .45s cubic-bezier(.3,1.5,.5,1)}@keyframes pop{from{transform:translateY(80px);opacity:0}}@media(max-width:700px){#toast{bottom:96px}}#toast button{background:none;border:0;color:inherit;text-decoration:underline}</style>
+<dialog id="dlg" aria-labelledby="dlg-h"><form method="dialog"></form></dialog>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+<script src="app.js"></script>
+</body></html>
